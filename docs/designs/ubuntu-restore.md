@@ -46,12 +46,12 @@ Approach A + systemd timer/cron for periodic scans, small CLI (`ubuntu-restore b
 
 Approach C: declarative package manifest + dotfiles/config backup, periodic systemd timer, small CLI backup/restore. Backs up apt packages, pip/globally-installed tools, flatpak/snap, dotfiles (~/.bashrc, ~/.ssh, ~/.config, ~/.gnupg), and dconf/gsettings desktop settings. Restore = reinstall packages from manifest + unpack dotfiles + apply gsettings.
 
-## Open Questions
+## Resolved Design Questions
 
-- Exact list of config dirs to back up (dotfiles scope)
-- Whether to include browser profiles / keyrings
-- Backup destination default: local path vs git remote
-- Which package sources to scan (apt, pip, flatpak, snap, cargo, npm global)
+- **Dotfiles scope:** `~/.bashrc`, `~/.profile`, `~/.ssh`, `~/.gnupg`, `~/.config` (coded in `catalog.DEFAULT_SETTING_DIRS`). Only paths that exist are backed up; missing ones are skipped.
+- **Browser profiles / keyrings:** Excluded by default. Browser profiles are large and volatile; keyrings hold secrets. Revisit only if explicitly requested.
+- **Backup destination:** Local path default (`~/.local/share/ubuntu-restore`), matching the local-first constraint. Git remote optional later via `--dir` pointing at a git clone.
+- **Package sources:** apt, pip, snap scanned unconditionally; flatpak gated on presence (skipped silently if `flatpak` not installed). cargo/npm-global not scanned in v1 (not universally installed; add later if needed).
 
 ## Success Criteria
 
