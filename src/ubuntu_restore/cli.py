@@ -9,6 +9,28 @@ from .catalog import DEFAULT_SETTING_DIRS, discover
 from .snapshot import ARCHIVE_NAME, load, save
 
 BACKUP_DIR = Path.home() / ".local" / "share" / "ubuntu-restore"
+SYSTEMD_USER_DIR = Path.home() / ".config" / "systemd" / "user"
+SERVICE_NAME = "ubuntu-restore"
+TIMER_NAME = f"{SERVICE_NAME}.timer"
+
+SERVICE_UNIT = """[Unit]
+Description=Backup Ubuntu apps and settings
+
+[Service]
+Type=oneshot
+ExecStart={cli_path} backup --dir {backup_dir}
+"""
+
+TIMER_UNIT = """[Unit]
+Description=Run ubuntu-restore backup daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+"""
 
 
 def _confirm(message: str) -> bool:
@@ -29,6 +51,52 @@ def cmd_backup(backup_dir: Path = BACKUP_DIR) -> int:
         f"{len(catalog.settings)} settings -> {backup_dir}"
     )
     print(f"  archive: {backup_dir / ARCHIVE_NAME}")
+    return 0
+
+
+def cmd_install_timer() -> int:
+    """Install a systemd user timer that runs backup daily."""
+    import shutil
+    import subprocess
+
+    cli_path = shutil.which("ubuntu-restore")
+    if cli_path is None:
+        print(
+            "error: ubuntu-restore executable not found on PATH; "
+            "install it first (e.g. uv pip install -e .)",
+            file=sys.stderr,
+        )
+        return 1
+
+    SYSTEMD_USER_DIR.mkdir(parents=True, exist_ok=True)
+
+    service_unit = SERVICE_UNIT.format(
+        cli_path=cli_path, backup_dir=BACKUP_DIR
+    )
+    (SYSTEMD_USER_DIR / f"{SERVICE_NAME}.service").write_text(
+        service_unit, encoding="utf-8"
+    )
+    (SYSTEMD_USER_DIR / TIMER_NAME).write_text(TIMER_UNIT, encoding="utf-8")
+
+    try:
+        subprocess.run(
+            ["systemctl", "--user", "daemon-reload"], check=True, capture_output=True
+        )
+        subprocess.run(
+            ["systemctl", "--user", "enable", "--now", TIMER_NAME],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(
+            f"error: failed to enable systemd timer: {exc}", file=sys.stderr
+        )
+        return 1
+
+    print(f"installed systemd user timer: {TIMER_NAME}")
+    print(f"  service: {SYSTEMD_USER_DIR / f'{SERVICE_NAME}.service'}")
+    print(f"  timer:   {SYSTEMD_USER_DIR / TIMER_NAME}")
+    print("  runs:    daily (persistent, catches up after reboot)")
     return 0
 
 
@@ -75,7 +143,10 @@ def cmd_restore(backup_dir: Path = BACKUP_DIR, force: bool = False) -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        print("usage: ubuntu-restore <backup|restore> [--force] [--dir <path>]")
+        print(
+            "usage: ubuntu-restore <backup|restore|install-timer> "
+            "[--force] [--dir <path>]"
+        )
         return 1
 
     command = argv[0]
@@ -99,6 +170,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_backup(backup_dir)
     if command == "restore":
         return cmd_restore(backup_dir, force=force)
+    if command == "install-timer":
+        return cmd_install_timer()
     print(f"error: unknown command: {command}", file=sys.stderr)
     return 1
 
