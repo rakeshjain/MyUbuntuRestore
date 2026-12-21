@@ -70,9 +70,7 @@ def cmd_install_timer() -> int:
 
     SYSTEMD_USER_DIR.mkdir(parents=True, exist_ok=True)
 
-    service_unit = SERVICE_UNIT.format(
-        cli_path=cli_path, backup_dir=BACKUP_DIR
-    )
+    service_unit = SERVICE_UNIT.format(cli_path=cli_path, backup_dir=BACKUP_DIR)
     (SYSTEMD_USER_DIR / f"{SERVICE_NAME}.service").write_text(
         service_unit, encoding="utf-8"
     )
@@ -88,9 +86,7 @@ def cmd_install_timer() -> int:
             capture_output=True,
         )
     except (OSError, subprocess.CalledProcessError) as exc:
-        print(
-            f"error: failed to enable systemd timer: {exc}", file=sys.stderr
-        )
+        print(f"error: failed to enable systemd timer: {exc}", file=sys.stderr)
         return 1
 
     print(f"installed systemd user timer: {TIMER_NAME}")

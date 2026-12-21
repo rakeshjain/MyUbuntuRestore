@@ -71,15 +71,9 @@ def save(catalog: Catalog, backup_dir: Path) -> None:
 
 def load(backup_dir: Path) -> Catalog:
     """Load a catalog from a backup directory."""
-    manifest = json.loads(
-        (backup_dir / MANIFEST_NAME).read_text(encoding="utf-8")
-    )
-    packages = tuple(
-        _package_from_dict(item) for item in manifest.get("packages", [])
-    )
-    settings = tuple(
-        _setting_from_dict(item) for item in manifest.get("settings", [])
-    )
+    manifest = json.loads((backup_dir / MANIFEST_NAME).read_text(encoding="utf-8"))
+    packages = tuple(_package_from_dict(item) for item in manifest.get("packages", []))
+    settings = tuple(_setting_from_dict(item) for item in manifest.get("settings", []))
     config_files = tuple(
         _config_file_from_dict(item) for item in manifest.get("config_files", [])
     )
@@ -87,9 +81,7 @@ def load(backup_dir: Path) -> Catalog:
     system_settings: dict[str, str] = {}
     system_settings_path = backup_dir / SYSTEM_SETTINGS_NAME
     if system_settings_path.exists():
-        system_settings = json.loads(
-            system_settings_path.read_text(encoding="utf-8")
-        )
+        system_settings = json.loads(system_settings_path.read_text(encoding="utf-8"))
 
     return Catalog(
         packages=packages,
