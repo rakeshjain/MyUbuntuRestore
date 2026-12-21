@@ -15,5 +15,4 @@
 - Add systemd user timer install command (ubuntu-restore install-timer)
 
 ## Next (optional)
-- Resolve open design questions (dotfiles scope, backup destination, package sources)
-- Merge PR #1 to main after review
+- Merge PR #2 to main after review

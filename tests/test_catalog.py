@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ubuntu_restore.catalog import Package, discover_settings
+from ubuntu_restore.catalog import Package, discover_apt, discover_settings
 
 
 def test_discover_settings_skips_missing_paths(tmp_path: Path) -> None:
@@ -28,6 +28,24 @@ def test_discover_settings_includes_existing_paths(tmp_path: Path) -> None:
 
     assert len(settings) == 1
     assert settings[0].path == existing
+
+
+def test_discover_apt_returns_user_installed_packages(monkeypatch) -> None:
+    """discover_apt parses apt-mark showmanual output."""
+
+    def fake_run(cmd):
+        assert cmd == ["apt-mark", "showmanual"]
+        return "vim\nnginx\npython3-pip\n"
+
+    monkeypatch.setattr("ubuntu_restore.catalog._run", fake_run)
+
+    packages = discover_apt()
+
+    assert packages == (
+        Package(source="apt", name="vim"),
+        Package(source="apt", name="nginx"),
+        Package(source="apt", name="python3-pip"),
+    )
 
 
 def test_package_equality() -> None:

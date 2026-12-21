@@ -50,8 +50,12 @@ def _lines(text: str) -> Iterable[str]:
 
 
 def discover_apt() -> tuple[Package, ...]:
-    """List installed apt packages."""
-    output = _run(["dpkg-query", "-W", "-f=${Package}\\n"])
+    """List manually (user) installed apt packages.
+
+    Uses apt-mark showmanual so system auto-installed dependencies are not
+    included; the backup focuses on packages the user deliberately installed.
+    """
+    output = _run(["apt-mark", "showmanual"])
     return tuple(Package(source="apt", name=name) for name in _lines(output))
 
 
