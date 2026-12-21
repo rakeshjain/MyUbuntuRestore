@@ -87,6 +87,10 @@ your settings, replayed
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for how to report bugs, propose features, and submit pull requests.
 
+## Roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for planned work, priorities, and release policy.
+
 ## License
 
 [MIT](./LICENSE)

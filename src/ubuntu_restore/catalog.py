@@ -55,6 +55,7 @@ def _lines(text: str) -> Iterable[str]:
 # Package discovery
 # ---------------------------------------------------------------------------
 
+
 def discover_apt() -> tuple[Package, ...]:
     """List manually (user) installed apt packages.
 
@@ -213,20 +214,23 @@ def discover_dotfiles(home: Path | None = None) -> tuple[Setting, ...]:
             continue
         settings.append(Setting(path=entry))
 
-    return settings
+    return tuple(settings)
 
 
 # ---------------------------------------------------------------------------
 # Changed system settings
 # ---------------------------------------------------------------------------
 
-def discover_system_settings() -> dict[str, str]:
-    """Return gsettings keys whose value differs from the default.
 
-    Compares current gsettings values against defaults; only changed values
-    are returned so the backup captures what the user actually customized.
+def discover_system_settings() -> dict[str, str]:
+    """Return a snapshot of all readable gsettings keys and values.
+
+    The gsettings CLI has no direct "default value" query, so every readable
+    key is read and stored. The restore re-applies these values, which means
+    values unchanged from their defaults will also be re-applied on a fresh
+    install. Treat this as a full snapshot, not a diff against defaults.
     """
-    changed: dict[str, str] = {}
+    settings: dict[str, str] = {}
 
     # List all schemas.
     schemas_out = _run(["gsettings", "list-schemas"])
@@ -243,13 +247,9 @@ def discover_system_settings() -> dict[str, str]:
                 continue
 
             current = _run(["gsettings", "get", schema, key]).strip()
+            settings[f"{schema}::{key}"] = current
 
-            # gsettings CLI has no direct "default value" query, so we store
-            # all readable values as a snapshot. The restore re-applies them,
-            # capturing whatever the user customized.
-            changed[f"{schema}::{key}"] = current
-
-    return changed
+    return settings
 
 
 def discover(

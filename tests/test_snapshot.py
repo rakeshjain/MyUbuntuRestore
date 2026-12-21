@@ -15,7 +15,10 @@ def _sample_catalog(tmp_path: Path) -> Catalog:
     setting_file.parent.mkdir(parents=True)
     setting_file.write_text("key=value\n", encoding="utf-8")
     return Catalog(
-        packages=(Package(source="apt", name="vim"), Package(source="pip", name="requests")),
+        packages=(
+            Package(source="apt", name="vim"),
+            Package(source="pip", name="requests"),
+        ),
         settings=(Setting(path=setting_file),),
     )
 

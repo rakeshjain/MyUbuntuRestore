@@ -1,0 +1,9 @@
+# Codeowners
+
+# Default owner for everything not matched below.
+*       @rakeshjain
+
+# Source and tests owned by the maintainer.
+/src/   @rakeshjain
+/tests/ @rakeshjain
+/docs/  @rakeshjain
