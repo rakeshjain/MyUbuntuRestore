@@ -1,0 +1,107 @@
+"""Command line interface for ubuntu-restore."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from .catalog import DEFAULT_SETTING_DIRS, discover
+from .snapshot import ARCHIVE_NAME, load, save
+
+BACKUP_DIR = Path.home() / ".local" / "share" / "ubuntu-restore"
+
+
+def _confirm(message: str) -> bool:
+    answer = input(f"{message} [y/N]: ").strip().lower()
+    return answer == "y"
+
+
+def cmd_backup(backup_dir: Path = BACKUP_DIR) -> int:
+    """Back up packages and settings to backup_dir."""
+    catalog = discover(dirs=DEFAULT_SETTING_DIRS)
+    try:
+        save(catalog, backup_dir)
+    except OSError as exc:
+        print(f"error: failed to write backup to {backup_dir}: {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"backup complete: {len(catalog.packages)} packages, "
+        f"{len(catalog.settings)} settings -> {backup_dir}"
+    )
+    print(f"  archive: {backup_dir / ARCHIVE_NAME}")
+    return 0
+
+
+def cmd_restore(backup_dir: Path = BACKUP_DIR, force: bool = False) -> int:
+    """Restore settings from backup_dir. Does not reinstall packages (OS-level)."""
+    if not backup_dir.exists():
+        print(f"error: backup directory not found: {backup_dir}", file=sys.stderr)
+        return 1
+
+    try:
+        catalog = load(backup_dir)
+    except (OSError, ValueError) as exc:
+        print(f"error: failed to read backup: {exc}", file=sys.stderr)
+        return 1
+
+    archive = backup_dir / ARCHIVE_NAME
+    if archive.exists() and not force:
+        existing = [p for p in catalog.settings if p.path.exists()]
+        if existing:
+            names = ", ".join(str(p.path) for p in existing[:5])
+            if not _confirm(
+                f"{len(existing)} setting path(s) already exist (e.g. {names}). "
+                f"Overwrite them?"
+            ):
+                print("restore cancelled")
+                return 0
+
+    try:
+        from .snapshot import restore as _restore
+
+        _restore(catalog, backup_dir)
+    except OSError as exc:
+        print(f"error: failed to restore settings: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"settings restored from {backup_dir}")
+    print(
+        "note: package reinstall is OS-level; reinstall packages from "
+        f"{backup_dir / 'manifest.json'} manually"
+    )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv:
+        print("usage: ubuntu-restore <backup|restore> [--force] [--dir <path>]")
+        return 1
+
+    command = argv[0]
+    backup_dir = BACKUP_DIR
+    force = False
+
+    args = argv[1:]
+    i = 0
+    while i < len(args):
+        if args[i] == "--dir" and i + 1 < len(args):
+            backup_dir = Path(args[i + 1])
+            i += 2
+        elif args[i] == "--force":
+            force = True
+            i += 1
+        else:
+            print(f"error: unknown argument: {args[i]}", file=sys.stderr)
+            return 1
+
+    if command == "backup":
+        return cmd_backup(backup_dir)
+    if command == "restore":
+        return cmd_restore(backup_dir, force=force)
+    print(f"error: unknown command: {command}", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,23 @@
+[project]
+name = "ubuntu-restore"
+version = "0.1.0"
+description = "Periodic backup and restore of Ubuntu apps and settings"
+readme = "README.md"
+authors = [
+    { name = "Rakesh", email = "rakeshchhabra@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.17.8",
+]
+
+[project.scripts]
+ubuntu-restore = "ubuntu_restore:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
