@@ -8,7 +8,7 @@ ubuntu-restore <backup|restore|install-timer> [--force] [--dir <path>]
 
 ## `backup`
 
-Scans installed packages (apt, pip, snap) and user settings (dotfiles, SSH, GPG, config), then writes:
+Scans user-installed packages (apt, pip, snap) and user settings (dotfiles, SSH, GPG, config), then writes:
 
 - `manifest.json` — the package catalog
 - `settings.tar` — archived setting files

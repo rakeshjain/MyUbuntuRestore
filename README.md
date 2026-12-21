@@ -23,7 +23,7 @@ ubuntu-restore install-timer
 
 ## Features
 
-- **Package discovery** — scans apt (`dpkg-query`), pip (`pip list`), and snap (`snap list`)
+- **Package discovery** — scans user-installed packages (`apt-mark showmanual`, `pip list`, `snap list`)
 - **Settings backup** — archives dotfiles (`~/.bashrc`, `~/.profile`, `~/.ssh`, `~/.gnupg`, `~/.config`) into a tar
 - **Manifest + archive** — `manifest.json` (package list) + `settings.tar` (settings) in your backup directory
 - **Safe restore** — prompts before overwriting existing settings; use `--force` to skip the prompt
