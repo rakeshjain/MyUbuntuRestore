@@ -12,39 +12,18 @@ After a crash or fresh Ubuntu reinstall, restoring all apps and their settings t
 
 ## What Makes This Cool
 
-One command backs up your flow (apt/pip/flatpak/snap/CLI tools + dotfiles + desktop settings); one command replays it on a fresh install. No re-discovering what you had installed.
+One command backs up your flow (apt/pip/snap packages + dotfiles); one command replays it on a fresh install. No re-discovering what you had installed.
 
 ## Constraints
 
-- Local-first: backups stored on the local machine (path or git remote the user controls)
-- Personal tool for the user's own Ubuntu, not a SaaS
-- Periodic (scheduled) scans, not just manual
-- Must restore apps AND their settings, not just package lists
-
-## Premises
-
-(None challenged during this session; first run, no premises to validate.)
-
-## Approaches Considered
-
-### Approach A: Declarative manifest only
-Package manifest (apt/pip/flatpak/snap/CLI) + dotfiles tar, no automation.
-- ✅ Transparent, tiny, version-controllable
-- ❌ Not periodic; no automation daemon
-
-### Approach B: Full system image/snapshot (timeshift/clonezilla style)
-Filesystem-level snapshot of / and /home.
-- ✅ Captures everything
-- ❌ Huge, hardware-tied, wrong fit for "restore to fresh reinstall and get back to flow"
-
-### Approach C: Hybrid automated (chosen)
-Approach A + systemd timer/cron for periodic scans, small CLI (`ubuntu-restore backup` / `ubuntu-restore restore`), backups to local path or git remote.
-- ✅ Automated, granular, restores your actual flow
-- ✅ Matches "periodically scan" + "restore apps and settings to get back to flow"
+- Local-first: backups stored on the local machine (path or git remote you control)
+- Personal tool for your own Ubuntu, not a SaaS
+- Periodic (scheduled) scans via systemd user timer
+- Restore apps AND settings, not just package lists
 
 ## Recommended Approach
 
-Approach C: declarative package manifest + dotfiles/config backup, periodic systemd timer, small CLI backup/restore. Backs up apt packages, pip/globally-installed tools, flatpak/snap, dotfiles (~/.bashrc, ~/.ssh, ~/.config, ~/.gnupg), and dconf/gsettings desktop settings. Restore = reinstall packages from manifest + unpack dotfiles + apply gsettings.
+Approach C: declarative package manifest + dotfiles/config backup, periodic systemd timer, small CLI backup/restore. Backs up apt packages, pip/globally-installed tools, snap, dotfiles (~/.bashrc, ~/.profile, ~/.ssh, ~/.gnupg, ~/.config). Restore = reinstall packages from manifest + unpack settings archive.
 
 ## Resolved Design Questions
 
@@ -65,32 +44,7 @@ Python CLI installed via uv/pip, run directly from the repo or installed as a us
 
 ## Dependencies
 
-- uv (already present in repo venv)
+- uv
 - Python 3.11+
 - systemd user timer or cron for scheduling
 
-## Next Steps
-
-1. Scaffold Python project (uv init, pyproject.toml) in this repo
-2. Implement backup command: scan packages, tar dotfiles, write manifest
-3. Implement restore command: reinstall from manifest, unpack dotfiles, apply gsettings
-4. Add systemd user timer for periodic scans
-5. Add self-check/test verifying backup→restore round trip
-
-## What I noticed about how you think
-
-- "prevent a total disaster event to get back to my flow again" — you're motivated by recovering flow, not archiving everything; that's a sharp scoping instinct.
-- You chose the hybrid automated approach over raw disk imaging, showing you optimize for restore speed over capture completeness.
-
-Signal count: 2 (articulated real problem, showed agency).
-Builder profile before this session: PROFILE_READ=ok SESSION_TIER=introduction PRIOR_SESSION_COUNT=0 LAST_PROJECT= LAST_ASSIGNMENT= CROSS_PROJECT=false
-
-<!-- gstack:office-hours:concerns:start -->
-## Reviewer Concerns
-
-Disposition: COMPLETED
-
-Stop: PASS
-
-No unresolved findings.
-<!-- gstack:office-hours:concerns:end -->

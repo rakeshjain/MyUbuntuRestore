@@ -3,11 +3,21 @@ name = "ubuntu-restore"
 version = "0.1.0"
 description = "Periodic backup and restore of Ubuntu apps and settings"
 readme = "README.md"
+license = { text = "MIT" }
 authors = [
     { name = "Rakesh", email = "rakeshchhabra@gmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["ubuntu", "backup", "restore", "dotfiles", "cli"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: System :: Archiving :: Backup",
+    "Topic :: Utilities",
+]
 
 [dependency-groups]
 dev = [
