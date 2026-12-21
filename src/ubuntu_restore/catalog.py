@@ -214,7 +214,7 @@ def discover_dotfiles(home: Path | None = None) -> tuple[Setting, ...]:
             continue
         settings.append(Setting(path=entry))
 
-    return settings
+    return tuple(settings)
 
 
 # ---------------------------------------------------------------------------
