@@ -8,11 +8,12 @@
 - Implement catalog module (discover_packages, discover_settings)
 - Implement snapshot module (save/restore, local storage)
 - Implement CLI (backup / restore commands)
-- Add tests (pytest) for backup->restore round trip (8 tests pass)
+- Add tests (pytest) for backup->restore round trip (11 tests pass)
 - ruff lint clean
 - Smoke test backup+restore passes
 - Commit and open PR (#1 against main)
+- Add systemd user timer install command (ubuntu-restore install-timer)
 
 ## Next (optional)
-- Add systemd user timer for periodic scans
 - Resolve open design questions (dotfiles scope, backup destination, package sources)
+- Merge PR #1 to main after review
