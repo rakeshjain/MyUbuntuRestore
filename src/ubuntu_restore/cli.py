@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from .catalog import DEFAULT_SETTING_DIRS, discover
+from .catalog import discover
 from .snapshot import ARCHIVE_NAME, load, save
 
 BACKUP_DIR = Path.home() / ".local" / "share" / "ubuntu-restore"
@@ -40,7 +40,7 @@ def _confirm(message: str) -> bool:
 
 def cmd_backup(backup_dir: Path = BACKUP_DIR) -> int:
     """Back up packages and settings to backup_dir."""
-    catalog = discover(dirs=DEFAULT_SETTING_DIRS)
+    catalog = discover()
     try:
         save(catalog, backup_dir)
     except OSError as exc:
@@ -137,7 +137,21 @@ def cmd_restore(backup_dir: Path = BACKUP_DIR, force: bool = False) -> int:
         "note: package reinstall is OS-level; reinstall packages from "
         f"{backup_dir / 'manifest.json'} manually"
     )
+
+    system_settings_path = backup_dir / "system_settings.json"
+    if system_settings_path.exists():
+        print(
+            f"note: {len(_load_system_settings(system_settings_path))} "
+            "system setting(s) saved; re-apply with gsettings if needed"
+        )
+
     return 0
+
+
+def _load_system_settings(path: Path) -> dict[str, str]:
+    import json
+
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def main(argv: list[str] | None = None) -> int:

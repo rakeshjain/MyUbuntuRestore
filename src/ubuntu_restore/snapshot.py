@@ -15,6 +15,7 @@ from .catalog import Catalog, Package, Setting
 
 MANIFEST_NAME = "manifest.json"
 ARCHIVE_NAME = "settings.tar"
+SYSTEM_SETTINGS_NAME = "system_settings.json"
 
 
 def _package_to_dict(pkg: Package) -> dict[str, str]:
@@ -33,22 +34,39 @@ def _setting_from_dict(data: dict[str, str]) -> Setting:
     return Setting(path=Path(data["path"]))
 
 
+def _config_file_to_dict(path: Path) -> dict[str, str]:
+    return {"path": str(path)}
+
+
+def _config_file_from_dict(data: dict[str, str]) -> Path:
+    return Path(data["path"])
+
+
 def save(catalog: Catalog, backup_dir: Path) -> None:
-    """Write manifest.json and settings.tar into backup_dir."""
+    """Write manifest.json, system_settings.json, and settings.tar into backup_dir."""
     backup_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = {
         "packages": [_package_to_dict(pkg) for pkg in catalog.packages],
         "settings": [_setting_to_dict(setting) for setting in catalog.settings],
+        "config_files": [_config_file_to_dict(path) for path in catalog.config_files],
     }
     (backup_dir / MANIFEST_NAME).write_text(
         json.dumps(manifest, indent=2), encoding="utf-8"
     )
 
+    if catalog.system_settings:
+        (backup_dir / SYSTEM_SETTINGS_NAME).write_text(
+            json.dumps(catalog.system_settings, indent=2), encoding="utf-8"
+        )
+
     with tarfile.open(backup_dir / ARCHIVE_NAME, "w") as tar:
         for setting in catalog.settings:
             if setting.path.exists():
                 tar.add(setting.path, arcname=str(setting.path))
+        for path in catalog.config_files:
+            if path.exists():
+                tar.add(path, arcname=str(path))
 
 
 def load(backup_dir: Path) -> Catalog:
@@ -62,7 +80,23 @@ def load(backup_dir: Path) -> Catalog:
     settings = tuple(
         _setting_from_dict(item) for item in manifest.get("settings", [])
     )
-    return Catalog(packages=packages, settings=settings)
+    config_files = tuple(
+        _config_file_from_dict(item) for item in manifest.get("config_files", [])
+    )
+
+    system_settings: dict[str, str] = {}
+    system_settings_path = backup_dir / SYSTEM_SETTINGS_NAME
+    if system_settings_path.exists():
+        system_settings = json.loads(
+            system_settings_path.read_text(encoding="utf-8")
+        )
+
+    return Catalog(
+        packages=packages,
+        settings=settings,
+        config_files=config_files,
+        system_settings=system_settings,
+    )
 
 
 def _extract_member(tar: tarfile.TarFile, member: tarfile.TarInfo, dest: Path) -> None:
