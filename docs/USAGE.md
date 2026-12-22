@@ -3,7 +3,7 @@
 `ubuntu-restore` is a small CLI for backing up and restoring Ubuntu apps and settings.
 
 ```
-ubuntu-restore <backup|restore|install-timer> [--force] [--dir <path>]
+ubuntu-restore <backup|restore|install-timer> [--force] [--dir <path>] [--dry-run]
 ```
 
 ## `backup`
@@ -19,6 +19,12 @@ Default location: `~/.local/share/ubuntu-restore`
 ubuntu-restore backup
 # backup complete: 2116 packages, 5 settings -> /home/user/.local/share/ubuntu-restore
 #   archive: /home/user/.local/share/ubuntu-restore/settings.tar
+```
+
+Preview without writing:
+
+```bash
+ubuntu-restore backup --dry-run
 ```
 
 Use `--dir` to back up elsewhere (e.g. a git clone for off-machine storage):
@@ -73,6 +79,7 @@ Inside the backup directory:
 ```
 manifest.json       # JSON catalog of packages and setting paths
 settings.tar        # tar archive of setting files/directories
+system_settings.json # gsettings snapshot (written when system settings exist)
 ```
 
 ## Default setting paths backed up

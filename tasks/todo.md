@@ -5,10 +5,9 @@
 - Add tests for new discovery functions
 
 ## Todo
-- Update snapshot.py serialization for config_files + system_settings
-- Update docs/USAGE.md and docs/ARCHITECTURE.md
+- Populate GitHub about section (description, topics, homepage)
+- Update README.md, docs/USAGE.md, docs/ARCHITECTURE.md
 - Run tests (pytest) and lint (ruff)
-- Smoke test backup manifest includes .zshrc, .claude.json, .hermes/, package /etc/ configs
 - Commit on feature branch, open PR, merge to main, delete branch
 
 ## Done
