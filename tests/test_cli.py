@@ -187,3 +187,38 @@ def test_main_no_args_prints_usage() -> None:
         result = main([])
     assert result == 1
     assert "usage:" in out.getvalue()
+
+
+def test_backup_dry_run_prints_without_writing(tmp_path, monkeypatch, capsys) -> None:
+    """cmd_backup --dry_run prints catalog and writes nothing."""
+
+    fake_catalog = type(
+        "Catalog",
+        (),
+        {
+            "packages": [type("P", (), {"source": "apt", "name": "vim"})()],
+            "settings": [type("S", (), {"path": tmp_path / ".bashrc"})()],
+            "config_files": [tmp_path / "/etc/vim/vimrc"],
+            "system_settings": {"org.gnome::key": "'value'"},
+        },
+    )()
+
+    monkeypatch.setattr("ubuntu_restore.cli.discover", lambda: fake_catalog)
+
+    saved = {}
+
+    def fake_save(catalog, backup_dir):
+        saved["called"] = True
+
+    monkeypatch.setattr("ubuntu_restore.cli.save", fake_save)
+
+    backup_dir = tmp_path / "backup"
+    result = cmd_backup(backup_dir, dry_run=True)
+
+    assert result == 0
+    assert "called" not in saved
+    assert not backup_dir.exists()
+    out = capsys.readouterr().out
+    assert "dry run: would back up" in out
+    assert "apt:vim" in out
+    assert str(tmp_path / ".bashrc") in out
