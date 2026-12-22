@@ -38,9 +38,26 @@ def _confirm(message: str) -> bool:
     return answer == "y"
 
 
-def cmd_backup(backup_dir: Path = BACKUP_DIR) -> int:
-    """Back up packages and settings to backup_dir."""
+def cmd_backup(backup_dir: Path = BACKUP_DIR, dry_run: bool = False) -> int:
+    """Back up packages and settings to backup_dir.
+
+    If dry_run is True, print what would be backed up without writing anything.
+    """
     catalog = discover()
+    if dry_run:
+        print("dry run: would back up the following:")
+        print(f"  packages: {len(catalog.packages)}")
+        for pkg in catalog.packages:
+            print(f"    {pkg.source}:{pkg.name}")
+        print(f"  settings: {len(catalog.settings)}")
+        for setting in catalog.settings:
+            print(f"    {setting.path}")
+        print(f"  config files: {len(catalog.config_files)}")
+        for path in catalog.config_files:
+            print(f"    {path}")
+        print(f"  system settings: {len(catalog.system_settings)}")
+        print(f"  backup dir: {backup_dir}")
+        return 0
     try:
         save(catalog, backup_dir)
     except OSError as exc:
@@ -162,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     command = argv[0]
     backup_dir = BACKUP_DIR
     force = False
+    dry_run = False
 
     args = argv[1:]
     i = 0
@@ -172,12 +190,15 @@ def main(argv: list[str] | None = None) -> int:
         elif args[i] == "--force":
             force = True
             i += 1
+        elif args[i] == "--dry-run":
+            dry_run = True
+            i += 1
         else:
             print(f"error: unknown argument: {args[i]}", file=sys.stderr)
             return 1
 
     if command == "backup":
-        return cmd_backup(backup_dir)
+        return cmd_backup(backup_dir, dry_run=dry_run)
     if command == "restore":
         return cmd_restore(backup_dir, force=force)
     if command == "install-timer":
