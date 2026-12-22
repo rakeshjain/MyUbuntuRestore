@@ -49,22 +49,30 @@ snapshot.restore()          # unpack settings.tar onto $HOME
 
 - `Package(source, name)` — one installed package (apt / pip / snap)
 - `Setting(path)` — one user setting file/directory
-- `Catalog(packages, settings)` — the complete inventory
+- `Catalog(packages, settings, config_files, system_settings)` — the complete inventory
+
+`system_settings` is a `dict[str, str]` snapshot of gsettings keys/values, written to `system_settings.json` in the backup directory.
 
 ## Storage layout
 
 ```
 <backup-dir>/
-  manifest.json   # JSON: list of packages + setting paths
-  settings.tar    # tar archive of setting files/directories
+  manifest.json         # JSON: list of packages + setting paths
+  settings.tar          # tar archive of setting files/directories
+  system_settings.json  # gsettings snapshot (written when present)
 ```
+
+## Safety
+
+- Tar extraction uses `filter="data"` and skips members rejected by the data filter (absolute links, outside-destination paths), preventing path-traversal on restore.
+- `restore` prompts before overwriting existing settings; `--force` skips the prompt.
 
 ## Design principles
 
 - **Local-first:** backups live on your machine; use `--dir` for off-machine storage.
 - **One owner per piece of state:** `manifest.json` is the single source of truth for what to restore.
 - **Safe by default:** `restore` prompts before overwriting existing settings; `--force` skips the prompt.
-- **Graceful degradation:** `flatpak` is scanned only when installed; missing dotfile paths are skipped without error.
+- **Graceful degradation:** missing dotfile paths are skipped without error; `flatpak` is not scanned (not universally installed).
 
 ## What v1 deliberately excludes
 
