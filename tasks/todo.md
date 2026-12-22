@@ -4,7 +4,7 @@
 - Implement intelligent discovery in catalog.py (apt configs, dotfiles, system settings)
 - Add tests for new discovery functions
 
-## Todo
+## Done
 - Populate GitHub about section (description, topics, homepage)
 - Update README.md, docs/USAGE.md, docs/ARCHITECTURE.md
 - Run tests (pytest) and lint (ruff)
